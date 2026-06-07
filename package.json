@@ -8,7 +8,10 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "check": "tsc -b --noEmit"
+    "check": "tsc -b --noEmit",
+    "verify": "$npm_execpath run check && $npm_execpath run lint && $npm_execpath run build",
+    "setup": "sh scripts/setup-hooks",
+    "postinstall": "sh scripts/setup-hooks"
   },
   "dependencies": {
     "clsx": "^2.1.1",

@@ -1,0 +1,42 @@
+#!/bin/sh
+
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+NC='\033[0m'
+
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+HOOKS_DIR=".git/hooks"
+PRE_COMMIT_SOURCE="$SCRIPT_DIR/pre-commit"
+PRE_COMMIT_TARGET="$HOOKS_DIR/pre-commit"
+
+echo "${YELLOW}▶ 设置 git hooks...${NC}"
+
+if [ ! -d "$HOOKS_DIR" ]; then
+  echo "${RED}✗ .git/hooks 目录不存在，请先初始化 git 仓库${NC}"
+  exit 1
+fi
+
+chmod +x "$PRE_COMMIT_SOURCE"
+
+if [ -L "$PRE_COMMIT_TARGET" ] || [ -f "$PRE_COMMIT_TARGET" ]; then
+  echo "${YELLOW}已存在 pre-commit 钩子，将被替换${NC}"
+  rm -f "$PRE_COMMIT_TARGET"
+fi
+
+ln -s "../../scripts/pre-commit" "$PRE_COMMIT_TARGET"
+
+if [ $? -eq 0 ]; then
+  echo "${GREEN}✓ Git hooks 设置成功${NC}"
+  echo ""
+  echo "提交代码时将自动运行："
+  echo "  1. 类型检查 (tsc)"
+  echo "  2. 代码规范检查 (eslint)"
+  echo "  3. 构建验证 (vite build)"
+  echo ""
+  echo "任意检查不通过将阻断提交。"
+  exit 0
+else
+  echo "${RED}✗ Git hooks 设置失败${NC}"
+  exit 1
+fi
